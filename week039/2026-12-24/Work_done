@@ -1,0 +1,19 @@
+Receiver spec 확인 및 코드 보완
+수신기(RX) 및 nUARTRTS 흐름 제어
+모드와 흐름 제어 직교성: CTS/RTS 흐름 제어(CTSEn/RTSEn)가 켜진 상태에서도 일반 UART 모드와 SIR/IrDA 모드는 별개로 구분됨.
+
+RXE와 RTSEn/CTSEn 관계: RXE=0이면 수신기 데이터 경로가 멈추며, nUARTRTS 자동 제어와 RXE=0 간 동작은 구현에 따라 상이.
+
+nUARTRTS 제어 모드 및 극성:
+
+RTSEn=1: RX FIFO 워터마크 기반 자동 제어.
+
+RTSEn=0: UARTCR.RTS 기반 수동 제어.
+
+active-LOW(0 = assert/수신 가능, 1 = deassert/중단 요청).
+
+클럭 도메인 및 출력 구조:
+
+RX FIFO write=UARTCLK, read=PCLK이고 UARTCR MCP 전달 구조가 있으므로 nUARTRTS 최종 출력 FF는 UARTCLK 도메인에 두는 방향이 유리.
+
+조합논리 핀 직출력 대신 레지스터드 출력으로 글리치·CDC 위험을 줄이도록 정리.
